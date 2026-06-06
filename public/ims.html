@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IMS – Item Master</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root{
+      --bg:#f3f4f6; --card:#fff; --text:#0f172a; --muted:#64748b;
+      --border:#e5e7eb; --border2:#d1d5db;
+      --blue:#2563eb; --blue2:#1d4ed8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+    header{background:#0b1220;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+    header .title{font-weight:700}
+    header .sub{font-size:12px;opacity:.8;margin-top:2px}
+    header .right{font-size:12px;color:#cbd5e1}
+    main{padding:16px 18px 30px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+    .toolbar label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+    .toolbar input,.toolbar select{padding:10px 10px;border-radius:10px;border:1px solid var(--border2);min-width:220px;font-size:13px}
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;font-weight:600}
+    .btn:hover{background:var(--blue2)}
+    .summary{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    thead{background:#eef2ff}
+    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+    tbody tr:nth-child(even){background:#fafafa}
+    tbody tr:hover{background:#f1f5f9}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+    .pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+    .page-btn{padding:6px 10px;border-radius:10px;border:1px solid var(--border2);background:#fff;cursor:pointer}
+    .page-btn.active{border-color:var(--blue);color:var(--blue);font-weight:800}
+    .page-btn:disabled{opacity:.5;cursor:not-allowed}
+    .ellipsis{padding:0 6px;color:var(--muted)}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <div class="title">IMS – Item Master</div>
+      <div class="sub">Connected to CENTRAL_ERP_SYSTEM → ITEMS_MASTER</div>
+    </div>
+    <div class="right">
+      API: <code>/api/inventory/items</code> | Alt: <code>/api/items</code>
+    </div>
+  </header>
+
+  <main>
+    <!-- Filters -->
+    <div class="card">
+      <div class="toolbar">
+        <label>
+          LEVEL
+          <select id="imsLevelFilter">
+            <option value="">All Levels</option>
+            <option value="FG">FG</option>
+            <option value="SFG">SFG</option>
+            <option value="RM">RM</option>
+          </select>
+        </label>
+
+        <label>
+          SOURCE
+          <select id="imsSourceFilter">
+            <option value="">All Sources</option>
+            <option value="PURCHASE">PURCHASE</option>
+            <option value="PRODUCTION">PRODUCTION</option>
+            <option value="OUTSOURCE">OUTSOURCE</option>
+          </select>
+        </label>
+
+        <label style="flex:1;min-width:260px">
+          SEARCH SKU / NAME
+          <input id="imsSearchInput" type="text" placeholder="Enter SKU number or name..." />
+        </label>
+
+        <button class="btn" id="imsApplyBtn" type="button">Apply Filters</button>
+      </div>
+
+      <div class="summary">
+        <div id="imsSummaryText">Tip: Type to search, or filter by level/source.</div>
+        <div id="imsLastUpdated"></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Material Name</th>
+              <th>Level</th>
+              <th>Source</th>
+              <th>UoM</th>
+              <th>Lead Time</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="imsTableBody">
+            <tr><td colspan="8" style="text-align:center;color:#64748b;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <div id="imsPaginationInfo">0 of 0</div>
+        <div id="imsPaginationControls"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- IMPORTANT: shared first, then ims -->
+  <script src="/js/shared.js" defer></script>
+  <script src="/js/ims.js" defer></script>
+
+  <!-- small button hook (no globals, no redeclare) -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("imsApplyBtn");
+      if (btn) btn.addEventListener("click", () => window.applyIMSFilters?.());
+    });
+  </script>
+</body>
+</html>
